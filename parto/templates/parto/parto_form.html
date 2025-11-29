@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% load form_filters %}
+
+{% block title %}Registro de Parto{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="mb-0">Registro Clínico del Parto</h3>
+            <p class="text-muted small mb-0">Ingreso de datos clínicos del parto e indicadores H2/H3.</p>
+        </div>
+
+        <a href="{% url 'parto:parto_lista' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver al Listado de Partos Registrados
+        </a>
+    </div>
+
+    <form method="post" class="mt-3">
+        {% csrf_token %}
+
+        <div class="card shadow-sm border-0" style="border-radius: 8px;">
+            <div class="card-body p-4">
+
+                <div class="row g-4">
+
+                    <!-- DATOS DEL PARTO -->
+                    <div class="col-md-6">
+                        <h5 class="fw-bold border-bottom pb-2">Datos del Parto</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.madre.id_for_label }}">Madre (Paciente)</label>
+                            {{ form.madre|add_class:"form-select" }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label" for="{{ form.fecha.id_for_label }}">Fecha de Parto</label>
+                                {{ form.fecha|add_class:"form-control" }}
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label" for="{{ form.hora.id_for_label }}">Hora de Parto</label>
+                                {{ form.hora|add_class:"form-control" }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="{{ form.tipo_parto.id_for_label }}">Tipo de Parto</label>
+                            {{ form.tipo_parto|add_class:"form-select" }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label" for="{{ form.edad_gestacional_semanas.id_for_label }}">
+                                    EG (Semanas)
+                                </label>
+                                {{ form.edad_gestacional_semanas|add_class:"form-control" }}
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label" for="{{ form.establecimiento.id_for_label }}">Establecimiento</label>
+                                {{ form.establecimiento|add_class:"form-select" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INDICADORES -->
+                    <div class="col-md-6">
+                        <h5 class="fw-bold border-bottom pb-2">Indicadores H2 / H3</h5>
+
+                        <div class="form-check mb-2">
+                            {{ form.acompanamiento_trabajo_parto|add_class:"form-check-input" }}
+                            <label class="form-check-label ms-1" for="{{ form.acompanamiento_trabajo_parto.id_for_label }}">
+                                Acompañamiento en trabajo de parto
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            {{ form.acompanamiento_solo_expulsivo|add_class:"form-check-input" }}
+                            <label class="form-check-label ms-1" for="{{ form.acompanamiento_solo_expulsivo.id_for_label }}">
+                                Acompañamiento solo en expulsivo
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            {{ form.piel_piel_madre_30min|add_class:"form-check-input" }}
+                            <label class="form-check-label ms-1" for="{{ form.piel_piel_madre_30min.id_for_label }}">
+                                Contacto piel con piel madre (30 min)
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            {{ form.piel_piel_acomp_30min|add_class:"form-check-input" }}
+                            <label class="form-check-label ms-1" for="{{ form.piel_piel_acomp_30min.id_for_label }}">
+                                Contacto piel con piel acompañante (30 min)
+                            </label>
+                        </div>
+
+                        <div class="form-check mb-2">
+                            {{ form.gemelos|add_class:"form-check-input" }}
+                            <label class="form-check-label ms-1" for="{{ form.gemelos.id_for_label }}">
+                                Gemelos
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-check-lg"></i> Guardar Parto
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Reporte de Defunciones{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+
+
+    <div class="card shadow-sm border-0 mb-5">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="bi bi-person-x me-2"></i>Madres Fallecidas</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Madre</th>
+                        <th>Razón</th>
+                        <th>Registrado por</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in madres %}
+                    <tr>
+                        <td class="text-nowrap">{{ d.fecha|date:"d/m/Y H:i" }}</td>
+                        <td class="fw-bold">
+                            {{ d.madre.nombre_completo }} <br>
+                            <small class="text-muted fw-normal">{{ d.madre.rut }}</small>
+                        </td>
+                        <td>
+                            <span class="text-muted fst-italic">{{ d.razon|truncatechars:60 }}</span>
+                        </td>
+                        <td>
+                            {% if d.usuario_registra %}
+                                {{ d.usuario_registra.get_full_name|default:d.usuario_registra.username }}
+                            {% else %}
+                                Sistema
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'madre:madre_defuncion_pdf' pk=d.madre.pk %}" 
+                               class="btn btn-sm btn-danger" 
+                               target="_blank"
+                               title="Ver Certificado Madre">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">Sin registros.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="bi bi-bandaid me-2"></i>Recién Nacidos Fallecidos</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>RN (Madre)</th>
+                        <th>Razón</th>
+                        <th>Registrado por</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in rn %}
+                    <tr>
+                        <td class="text-nowrap">{{ d.fecha|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <strong>Hijo/a de:</strong> {{ d.rn.parto.madre.nombre_completo }} <br>
+                            <small class="text-muted">
+                                ID RN: {{ d.rn.pk }} | Sexo: {{ d.rn.get_sexo_display }}
+                            </small>
+                        </td>
+                        <td>
+                            <span class="text-muted fst-italic">{{ d.razon|truncatechars:60 }}</span>
+                        </td>
+                        <td>
+                            {% if d.usuario_registra %}
+                                {{ d.usuario_registra.get_full_name|default:d.usuario_registra.username }}
+                            {% else %}
+                                Sistema
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'recien_nacido:rn_defuncion_pdf' pk=d.rn.pk %}" 
+                               class="btn btn-sm btn-secondary" 
+                               target="_blank"
+                               title="Ver Certificado RN">
+                                <i class="bi bi-file-earmark-pdf"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">Sin registros.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

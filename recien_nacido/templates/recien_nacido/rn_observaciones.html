@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Observaciones del Recién Nacido{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-9">
+
+    <h2 class="mb-3">Observaciones del Recién Nacido</h2>
+    <h5 class="text-muted mb-4">RN de: <strong>{{ rn.parto.madre.nombre_completo }}</strong> (Parto: {{ rn.parto.fecha }})</h5>
+
+    <form method="POST" class="card shadow-sm border-0 mb-4 rn-obs-form">
+        {% csrf_token %}
+        
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Añadir Nueva Observación / Diagnóstico</h5>
+        </div>
+        
+        <div class="card-body p-4">
+            {% if observacion_form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {{ observacion_form.non_field_errors }}
+                </div>
+            {% endif %}
+            
+            <div>
+                <label for="{{ observacion_form.texto.id_for_label }}" class="form-label">
+                    {{ observacion_form.texto.label }}
+                </label>
+                {{ observacion_form.texto }} {% if observacion_form.texto.errors %}
+                <div class="text-danger small mt-1">
+                    {{ observacion_form.texto.errors|join:", " }}
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="text-end mt-3">
+                <button type="submit" class="btn btn-primary">
+                    Guardar Observación
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm border-0 rn-obs-history">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Historial de Observaciones</h5>
+        </div>
+        
+        <ul class="list-group list-group-flush">
+            {% for obs in observaciones %}
+            <li class="list-group-item">
+                <p class="mb-2">{{ obs.texto }}</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        Por: <strong>{{ obs.autor.username|default:"Sistema" }}</strong>
+                        el {{ obs.fecha|date:"d/m/Y \a \l\a\s H:i" }}
+                    </small>
+                    
+                    {% if obs.firma_simple %}
+                    <span class="badge bg-success-subtle text-success-emphasis">
+                        Firmado
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis">
+                        Sin Firmar
+                    </span>
+                    {% endif %}
+                </div>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted text-center">
+                No hay observaciones registradas para este RN.
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+</div>
+</div> {% endblock %}
+
+
+{% block styles %}
+<style>
+ 
+    .rn-obs-form textarea {
+        display: block;
+        width: 100%;
+        min-height: 120px; 
+        padding: 0.375rem 0.75rem;
+        font-size: 1rem;
+        font-weight: 400;
+        line-height: 1.5;
+        color: #212529;
+        background-color: #fff;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+
+    .rn-obs-form textarea:focus {
+        border-color: #007bff; 
+        outline: 0;
+        box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+    }
+    
+
+    .rn-obs-history .list-group-item {
+     
+        padding: 1rem 1.25rem;
+    }
+    
+    .rn-obs-history .badge {
+        font-weight: 500;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}

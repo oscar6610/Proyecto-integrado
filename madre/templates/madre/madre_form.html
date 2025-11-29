@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Ficha de Madre{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-0">Ficha de Madre</h4>
+        <p class="text-muted small mb-0">
+            {% if form.instance.pk %}
+                Editando ficha existente
+            {% else %}
+                Creando nueva ficha de madre
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'madre:madre_lista' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver al Listado de Madres
+    </a>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    
+    <div class="card shadow-sm border-0" style="border-radius: 8px;">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Identificación y Datos Sociodemográficos</h5>
+        </div>
+        <div class="card-body p-4">
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="row g-3">
+                
+                {% for field in form %}
+                    {% if field.widget_type == 'checkbox' %}
+                        <div class="col-12">
+                            <div class="form-check form-switch form-check-lg">
+                                {{ field }} 
+                                <label for="{{ field.id_for_label }}" class="form-check-label">
+                                    {{ field.label }}
+                                </label>
+                            </div>
+                        </div>
+                    
+                    {% elif field.is_hidden %}
+                        {{ field }}
+
+                    {% else %}
+                        <div class="col-md-6">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {{ field.label }}
+                            </label>
+                            
+                            {{ field }} 
+                            
+                            {% if field.help_text %}
+                                <small class="form-text text-muted">{{ field.help_text|safe }}</small>
+                            {% endif %}
+                            
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in field.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                
+            </div> 
+        </div> 
+    </div> 
+    
+    <div class="mt-4 text-end">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg"></i> Guardar Ficha
+        </button>
+    </div>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const rutInput = document.getElementById("id_rut");
+    if (!rutInput) return;
+
+    // 🔹 EXACTO: 8 dígitos, guion y dígito o K
+    rutInput.setAttribute("pattern", "^[0-9]{8}-[0-9Kk]{1}$");
+    rutInput.setAttribute("title", "Formato válido: 12345678-9 o 12345678-K");
+    rutInput.setAttribute("maxlength", "10");
+    rutInput.setAttribute("placeholder", "12345678-9");
+
+    rutInput.addEventListener("input", function () {
+        let v = this.value;
+
+        // Dejar solo números, k/K y guion
+        v = v.replace(/[^0-9kK\-]/g, "");
+
+        // Evitar más de un guion
+        v = v.replace(/(\-.*)\-/g, "$1");
+
+        this.value = v;
+    });
+});
+</script>
+{% endblock %}

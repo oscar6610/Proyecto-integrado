@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Recién Nacidos{% endblock %}
+
+{% block content %}
+
+{% with rol=user.perfil.rol %}
+
+<div class="card shadow-sm border-0">
+    
+    <div class="card-header bg-white py-3">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Registros de Recién Nacidos</h2>
+            
+            <div class="btn-group" role="group">
+                <a href="{% url 'recien_nacido:rn_crear' %}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus-circle"></i> Registrar Nuevo RN
+                </a>
+
+                {% if rol == 'profesional_salud' or rol == 'ti_informatica' %}
+                <a href="{% url 'recien_nacido:rn_pendientes_alta' %}" 
+                   class="btn btn-sm btn-outline-success {% if recien_nacidos_pendientes_count == 0 %}disabled{% endif %}">
+                    <i class="bi bi-check2-square"></i> Validar Altas ({{ recien_nacidos_pendientes_count }})
+                </a>
+                {% endif %}
+            </div>
+            
+        </div>
+    </div>
+
+    <div class="table-responsive rn-list-table">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Madre</th>
+                    <th scope="col">Fecha Parto</th>
+                    <th scope="col">Sexo</th>
+                    <th scope="col">Peso (g)</th>
+                    <th scope="col">APGAR 5'</th>
+                    <th scope="col">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rn in recien_nacidos %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ rn.parto.madre.nombre_completo }}</div>
+                        <div class="small text-muted">{{ rn.parto.madre.rut }}</div>
+                    </td>
+                    <td>
+                        <div class="small">{{ rn.parto.fecha|date:"d/m/Y" }}</div>
+                    </td>
+                    <td>
+                        {% if rn.sexo == 'F' %}
+                        <span class="badge text-bg-danger">{{ rn.get_sexo_display }}</span>
+                        {% elif rn.sexo == 'M' %}
+                        <span class="badge text-bg-primary">{{ rn.get_sexo_display }}</span>
+                        {% else %}
+                        <span class="badge text-bg-secondary">{{ rn.get_sexo_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ rn.peso }}g</td>
+                    <td>{{ rn.apgar_5 }}</td>
+
+                    <td class="text-nowrap">
+                        
+                        <a href="{% url 'recien_nacido:rn_editar' rn.pk %}" 
+                           class="btn btn-sm btn-outline-primary" title="Editar / Atención Inmediata">
+                            <i class="bi bi-clipboard-data-fill"></i>
+                        </a>
+
+                        {% if rol == 'profesional_salud' or rol == 'tecnico_salud' or rol == 'ti_informatica' %}
+                            <a href="{% url 'recien_nacido:rn_profilaxis' rn.pk %}" 
+                               class="btn btn-sm btn-outline-success" title="Profilaxis (Vacunas)">
+                                <i class="bi bi-shield-check"></i>
+                            </a>
+                            
+                            <a href="{% url 'recien_nacido:rn_observaciones' rn.pk %}" 
+                               class="btn btn-sm btn-outline-info" title="Observaciones">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+                        {% endif %}
+
+                        {% if rol == 'profesional_salud' or rol == 'ti_informatica' %}
+                        <a href="{% url 'recien_nacido:rn_eliminar' rn.pk %}" 
+                           class="btn btn-sm btn-outline-danger ms-1" title="Eliminar RN">
+                            <i class="bi bi-trash"></i>
+                        </a>
+
+                        <!-- BOTÓN DEFUNCIÓN -->
+                        <button class="btn btn-sm btn-danger ms-1"
+                                title="Registrar Defunción del RN"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalDefuncionRN{{ rn.pk }}">
+                            <i class="bi bi-person-x"></i>
+                        </button>
+
+                        <!-- MODAL DEFUNCIÓN RN (sin estado RN, con clave) -->
+                        <div class="modal fade" id="modalDefuncionRN{{ rn.pk }}" tabindex="-1">
+                          <div class="modal-dialog">
+                            <form method="POST" action="{% url 'recien_nacido:rn_defuncion' pk=rn.pk %}">
+                              {% csrf_token %}
+                              <div class="modal-content">
+
+                                <div class="modal-header">
+                                  <h5 class="modal-title">Registrar Defunción del Recién Nacido</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+
+                                <div class="modal-body">
+
+                                  <label class="form-label">Razón de la Muerte</label>
+                                  <textarea name="razon" class="form-control mb-3" rows="3" required></textarea>
+
+                                  <label class="form-label">Hora de la Muerte</label>
+                                  <input type="time" name="hora_muerte" class="form-control mb-3" required>
+
+                                  <hr class="my-3">
+                                  <label class="form-label">Confirme con su Clave</label>
+                                  <input type="password"
+                                         name="password_confirm"
+                                         class="form-control"
+                                         required
+                                         placeholder="Ingrese su contraseña de usuario">
+
+                                </div>
+
+                                <div class="modal-footer">
+                                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                      Cancelar
+                                  </button>
+                                  <button type="submit" class="btn btn-danger">
+                                      Guardar
+                                  </button>
+                                </div>
+
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                        {% endif %}
+
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-3">
+                        No hay recién nacidos registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endwith %}
+
+{% endblock content %}
+
+{% block styles %}
+<style>
+    .rn-list-table table thead {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #dee2e6;
+    }
+    .rn-list-table table th {
+        font-weight: 500;
+        color: #495057;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 0.75rem 1rem;
+        vertical-align: middle;
+    }
+    .rn-list-table table td {
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+    .rn-list-table .btn {
+        margin-right: 4px;
+    }
+</style>
+{% endblock %}
